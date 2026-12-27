@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a31">
+<title>InterviewMate</title>
+<style>
+:root{--bg:#0b1020;--panel:#141f36;--line:#2a3b5c;--ink:#eef3ff;--muted:#aab8d2;--blue:#8eb4ff;--accent:#527fe0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:25px 20px;background:linear-gradient(130deg,#14284a,#303b78);border-bottom:1px solid #425782}
+header h1{margin:0;font-size:28px}header p{margin:8px 0 0;color:#d6e1ff}
+main{max-width:760px;margin:auto;padding:18px 14px 40px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;margin:14px 0}
+h2{margin:0 0 14px;font-size:22px}label{display:block;color:var(--muted);font-size:14px;margin:14px 0 7px}
+input,select,textarea{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#0d172b;color:var(--ink);font:inherit}
+textarea{min-height:180px;resize:vertical}button{border:0;border-radius:11px;padding:13px 16px;font-weight:700;font-size:15px;background:var(--accent);color:white;width:100%;margin-top:12px}
+button.secondary{background:#263550;border:1px solid var(--line)}button:disabled{opacity:.45}
+.row{display:flex;gap:10px}.row>*{flex:1}.muted{color:var(--muted)}.pill{display:inline-block;padding:5px 10px;background:#20375c;border-radius:30px;color:#cfe0ff;font-size:12px}
+.progress{height:8px;background:#263550;border-radius:20px;overflow:hidden;margin:12px 0 18px}.progress div{height:100%;background:var(--blue);width:0}
+.q{font-size:20px;line-height:1.4;margin:18px 0}.score{font-size:34px;font-weight:800;color:var(--blue)}
+.result{border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0}.hidden{display:none}
+nav{display:flex;gap:8px;flex-wrap:wrap}nav button{width:auto;flex:1;margin:0}
+small{color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style></head>
+<body>
+<header><h1>🎯 InterviewMate</h1><p>Practice smart. Answer confidently. Get interview ready.</p></header>
+<main>
+<section id="home" class="card">
+<h2>Welcome to InterviewMate</h2><p class="muted">Practise HR and technical interviews at your own pace. Each session includes three questions selected from a larger question bank.</p>
+<label>Your name</label><input id="student" placeholder="Enter your name">
+<div class="row"><div><label>Category</label><select id="category"><option>HR</option><option>Python</option><option>AI & Data Science</option></select></div>
+<div><label>Difficulty</label><select id="level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div></div>
+<button id="start">Start practice →</button>
+<p class="muted"><small>Question bank: 30+ questions. Your session history is saved on this device.</small></p>
+</section>
+<section id="practice" class="card hidden">
+<div class="row"><span class="pill" id="topic"></span><span class="muted" style="text-align:right" id="counter"></span></div>
+<div class="progress"><div id="bar"></div></div><div class="q" id="question"></div>
+<label>Your answer</label><textarea id="answer" placeholder="Write your answer here..."></textarea>
+<div class="row"><button class="secondary" id="back">← Previous</button><button id="next">Next question →</button></div>
+<button class="secondary" id="quit">Exit session</button>
+</section>
+<section id="report" class="card hidden">
+<h2>🎉 Your practice report</h2><div id="reportTop"></div><div id="details"></div>
+<button id="again">Start another session</button>
+<button class="secondary" id="homeBtn">Home</button>
+</section>
+<section id="history" class="card">
+<div class="row" style="align-items:center"><h2 style="flex:2">Practice history</h2><button class="secondary" id="clearHistory" style="flex:1;margin:0">Clear history</button></div>
+<div id="historyList" class="muted">No completed sessions yet.</div>
+</section>
+<section class="card"><h2>How scoring works</h2><p class="muted">This demo uses a transparent basic rubric: answer detail, relevant terms and simple structure markers. It does not understand the full meaning or correctness of an answer. Treat scores as practice guidance, not a professional assessment.</p></section>
+<footer>INTERVIEWMATE · INNOVATION & DESIGN THINKING PROJECT</footer>
+</main>
+<script>
+const bank={
+"HR":{
+"Beginner":[["Tell me about yourself.",["education","skills","experience","goal"]],["What are your strengths?",["strength","example","skill","improve"]],["What is one area you are working to improve?",["improve","practice","feedback","progress"]],["Why are you interested in this role?",["role","interest","skills","contribute"]],["Why should we select you?",["skills","learn","contribute","team"]],["What motivates you?",["goal","learn","motivate","work"]]],
+"Intermediate":[["Describe a challenge you faced and how you handled it.",["challenge","action","result","learned"]],["How do you manage multiple deadlines?",["prioritize","plan","deadline","communicate"]],["Tell me about a time you worked in a team.",["team","role","communication","result"]],["How do you respond to feedback?",["feedback","listen","improve","action"]],["Describe a time you solved a problem creatively.",["problem","idea","solution","result"]],["How would you handle a difficult customer?",["listen","understand","calm","solution"]]],
+"Advanced":[["How would you handle a disagreement with a teammate?",["listen","understand","discuss","solution"]],["Describe a situation where you showed leadership.",["lead","responsibility","team","outcome"]],["Where do you see yourself in five years?",["career","goal","skills","contribute"]],["How would you prioritise competing business needs?",["impact","urgent","resources","communicate"]],["Tell me about a decision you made with limited information.",["information","risk","decision","result"]],["How would you help a team through a major change?",["change","communicate","support","feedback"]]]},
+"Python":{
+"Beginner":[["What is Python and where is it used?",["programming","language","readable","applications"]],["What is the difference between a list and a tuple?",["mutable","immutable","list","tuple"]],["What is a variable?",["store","value","name","data"]],["What are Python data types?",["integer","string","float","boolean"]],["What is indentation in Python?",["space","block","code","syntax"]],["What is a comment and how do you write one?",["comment","hash","explain","code"]]],
+"Intermediate":[["Explain the difference between a list, set and dictionary.",["ordered","unique","key","value"]],["What are functions and why are they useful?",["def","reuse","parameter","return"]],["What is exception handling?",["try","except","error","handle"]],["What is list comprehension?",["list","expression","loop","condition"]],["Explain the difference between == and is.",["equal","identity","value","object"]],["What is a module in Python?",["file","function","import","reuse"]]],
+"Advanced":[["Explain decorators and a use case.",["function","wrapper","modify","@" ]],["What is a generator and how does yield work?",["yield","iterator","memory","value"]],["How does Python manage memory?",["reference","garbage","memory","object"]],["What are Python context managers?",["with","resource","enter","exit"]],["Explain shallow copy versus deep copy.",["shallow","deep","nested","reference"]],["What is the Global Interpreter Lock at a high level?",["thread","lock","execution","parallel"]]]},
+"AI & Data Science":{
+"Beginner":[["What is Artificial Intelligence?",["machine","human","task","intelligence"]],["Why is data important in data science?",["information","analysis","decision","pattern"]],["What is machine learning?",["machine","learn","data","pattern"]],["What is a dataset?",["collection","data","rows","columns"]],["What is the difference between structured and unstructured data?",["structured","unstructured","format","organised"]],["What is data visualisation?",["chart","graph","visual","insight"]]],
+"Intermediate":[["Explain supervised and unsupervised learning.",["label","data","supervised","group"]],["What is overfitting?",["training","unseen","model","generalize"]],["Why is data cleaning important?",["missing","duplicate","accuracy","quality"]],["What is the purpose of splitting training and test data?",["training","test","evaluate","unseen"]],["Explain classification versus regression.",["category","continuous","classification","regression"]],["What is a confusion matrix?",["true","false","positive","negative"]]],
+"Advanced":[["How would you evaluate a classification model?",["precision","recall","accuracy","f1"]],["Explain the bias-variance trade-off.",["bias","variance","complexity","generalization"]],["How would you address an imbalanced dataset?",["class","sampling","weight","metric"]],["What is cross-validation and why is it useful?",["fold","training","validation","generalization"]],["How would you detect data leakage?",["leakage","feature","target","validation"]],["What factors guide your choice of a machine learning model?",["data","problem","performance","interpretability"]]}
+}};
+const $=id=>document.getElementById(id);let questions=[],answers=[],index=0,student="",category="",level="";
+function show(id){["home","practice","report"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function score(a,keys){let words=a.trim().split(/\s+/).filter(Boolean),low=a.toLowerCase(),matches=keys.filter(k=>low.includes(k.toLowerCase())).length;let detail=Math.min(words.length/45,1)*35,terms=matches/keys.length*45,structure=/because|for example|therefore|first|second|finally|in conclusion/i.test(a)?20:(words.length>=20?10:0);return Math.round(Math.min(100,detail+terms+structure));}
+function render(){ $("topic").textContent=category+" · "+level;$("counter").textContent=`Question ${index+1} of ${questions.length}`;$("bar").style.width=((index+1)/questions.length*100)+"%";$("question").textContent=questions[index][0];$("answer").value=answers[index]||"";$("back").disabled=index===0;$("next").textContent=index===questions.length-1?"Finish & view report":"Save & next →";}
+$("start").onclick=()=>{student=$("student").value.trim();if(!student){alert("Please enter your name.");return;}category=$("category").value;level=$("level").value;questions=[...bank[category][level]].sort(()=>Math.random()-.5).slice(0,3);answers=["","",""];index=0;show("practice");render();};
+$("back").onclick=()=>{answers[index]=$("answer").value;index--;render();};
+$("next").onclick=()=>{let a=$("answer").value.trim();if(a.length<3){alert("Please write an answer first.");return;}answers[index]=a;if(index<questions.length-1){index++;render();}else{finish();}};
+$("quit").onclick=()=>{if(confirm("Exit this practice session? Your answers won't be saved."))show("home");};
+function finish(){let scores=answers.map((a,i)=>score(a,questions[i][1]));let avg=Math.round(scores.reduce((x,y)=>x+y,0)/scores.length);let item={student,category,level,avg,date:new Date().toLocaleString(),questions:questions.map(q=>q[0]),scores};let hist=JSON.parse(localStorage.getItem("imHistory")||"[]");hist.unshift(item);localStorage.setItem("imHistory",JSON.stringify(hist.slice(0,50)));$("reportTop").innerHTML=`<p class="muted">${escapeHtml(student)} · ${category} · ${level}</p><div class="score">${avg}/100</div><p class="muted">Average practice score · ${scores.length} questions completed</p>`;$("details").innerHTML=questions.map((q,i)=>`<div class="result"><b>Q${i+1}. ${escapeHtml(q[0])}</b><p class="muted">Demo score: <b>${scores[i]}/100</b></p><small>${answers[i].trim().split(/\s+/).filter(Boolean).length} words written. Review whether your answer is accurate, clear and supported with examples.</small></div>`).join("");show("report");renderHistory();}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderHistory(){let h=JSON.parse(localStorage.getItem("imHistory")||"[]");$("historyList").innerHTML=h.length?h.map(x=>`<div class="result"><b>${escapeHtml(x.student)}</b> · ${escapeHtml(x.category)}<br><small>${escapeHtml(x.level)} · ${escapeHtml(x.date)}</small><p class="score" style="font-size:23px">${x.avg}/100</p></div>`).join(""):"No completed sessions yet.";}
+$("again").onclick=()=>show("home");$("homeBtn").onclick=()=>show("home");$("clearHistory").onclick=()=>{if(confirm("Clear saved history on this device?")){localStorage.removeItem("imHistory");renderHistory();}};
+renderHistory();
+</script></body></html>
